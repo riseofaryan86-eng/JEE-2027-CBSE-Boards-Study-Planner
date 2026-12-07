@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JEE 2027 & CBSE Boards — Day-by-Day Hourly Study Planner</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    /* Custom subtle scrollbars for spreadsheet tables */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header & Exam Countdown Strip -->
+  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+            MISSION IIT 2027
+          </span>
+          <span class="text-xs text-slate-400 font-mono-code">115-DAY SPRINT (DEC 8 – APR 1)</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight mt-1">
+          JEE Main + CBSE Physics & Chemistry Hourly Planner
+        </h1>
+      </div>
+
+      <!-- Key Milestones & Export Actions -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <div class="bg-slate-800/90 border border-slate-700 rounded-xl px-3 py-1.5 text-xs">
+          <span class="text-slate-400 block">JEE Jan Attempt</span>
+          <span class="font-bold text-amber-300">Jan 20–28, 2027</span>
+        </div>
+        <div class="bg-slate-800/90 border border-slate-700 rounded-xl px-3 py-1.5 text-xs">
+          <span class="text-slate-400 block">CBSE Phy / Chem</span>
+          <span class="font-bold text-sky-300">Feb 16 & Feb 27</span>
+        </div>
+        <div class="bg-slate-800/90 border border-slate-700 rounded-xl px-3 py-1.5 text-xs">
+          <span class="text-slate-400 block">JEE April Target</span>
+          <span class="font-bold text-emerald-300">Apr 2–7, 2027</span>
+        </div>
+        <button
+          id="exportCsvBtn"
+          class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition shadow-sm flex items-center gap-2 cursor-pointer"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          Download Excel / CSV
+        </button>
+      </div>
+    </div>
+
+    <!-- Progress Tracker Bar & Spreadsheet Tabs -->
+    <div class="bg-slate-950/70 border-t border-slate-800">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-2.5">
+        <!-- Tabs -->
+        <nav class="flex space-x-1.5 overflow-x-auto pb-1 sm:pb-0" role="tablist">
+          <button data-tab="hourly" class="tab-btn active px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow-sm whitespace-nowrap transition">
+            1. Hour-by-Hour Routine
+          </button>
+          <button data-tab="decjan" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800 whitespace-nowrap transition">
+            2. Day-by-Day (Dec 8 – Jan 28)
+          </button>
+          <button data-tab="febapr" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800 whitespace-nowrap transition">
+            3. Day-by-Day (Jan 29 – Apr 1)
+          </button>
+          <button data-tab="chapters" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800 whitespace-nowrap transition">
+            4. High-Yield Chapter Tracker
+          </button>
+        </nav>
+
+        <!-- Overall Completion Pill -->
+        <div class="flex items-center gap-3 text-xs">
+          <span class="text-slate-400">Days Completed:</span>
+          <div class="w-32 bg-slate-800 rounded-full h-2.5 overflow-hidden">
+            <div id="overallProgressBar" class="bg-emerald-400 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <span id="overallProgressText" class="font-mono-code font-bold text-emerald-300">0 / 115</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+
+    <!-- TAB 1: HOUR-BY-HOUR ROUTINE -->
+    <section id="tab-hourly" class="tab-panel space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Exact Hour-by-Hour Daily Timetable (11.5–12 Hrs Focused Study)</h2>
+          <p class="text-sm text-slate-600 mt-0.5">
+            Switch phases below to see how your hourly slots adapt between JEE prep and your February CBSE Physics & Chemistry exams.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2" id="phaseSelector">
+          <button data-phase="p1" class="phase-pill active px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm cursor-pointer">
+            Phase 1: Dec 8 – Jan 28 (JEE + 12th)
+          </button>
+          <button data-phase="p2a" class="phase-pill px-3.5 py-2 rounded-xl text-xs font-bold bg-sky-100 text-sky-800 hover:bg-sky-200 cursor-pointer">
+            Phase 2A: Jan 29 – Feb 16 (CBSE Physics)
+          </button>
+          <button data-phase="p2b" class="phase-pill px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-100 text-amber-800 hover:bg-amber-200 cursor-pointer">
+            Phase 2B: Feb 17 – Feb 27 (CBSE Chem)
+          </button>
+          <button data-phase="p3" class="phase-pill px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-100 text-emerald-800 hover:bg-emerald-200 cursor-pointer">
+            Phase 3: Feb 28 – Apr 1 (11th + Mocks)
+          </button>
+        </div>
+      </div>
+
+      <!-- Color Legend -->
+      <div class="flex flex-wrap items-center gap-3 text-xs font-medium">
+        <span class="px-3 py-1 rounded-full bg-sky-100 text-sky-800 border border-sky-200">Physics Block</span>
+        <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200">Chemistry / NCERT Block</span>
+        <span class="px-3 py-1 rounded-full bg-purple-100 text-purple-800 border border-purple-200">Mathematics / Speed Block</span>
+        <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">Mock Analysis / Error Log</span>
+        <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200">Recharge / Meals / Sleep</span>
+      </div>
+
+      <!-- Hourly Spreadsheet Grid -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100 border-b border-slate-200 text-xs uppercase tracking-wider text-slate-600">
+                <th class="py-3.5 px-4 font-bold w-44">Time Slot</th>
+                <th class="py-3.5 px-4 font-bold w-32">Duration</th>
+                <th class="py-3.5 px-4 font-bold w-44">Focus Tag</th>
+                <th class="py-3.5 px-4 font-bold">Exact Hourly Action Plan</th>
+                <th class="py-3.5 px-4 font-bold w-48">Deliverable / Output</th>
+              </tr>
+            </thead>
+            <tbody id="hourlyTableBody" class="divide-y divide-slate-200 text-sm">
+              <!-- Populated dynamically via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: DAY-BY-DAY PLAN (DEC 8 - JAN 28) -->
+    <section id="tab-decjan" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Phase 1: Class 12 Lock-In + Jan Attempt Benchmark (52 Days)</h2>
+          <p class="text-xs sm:text-sm text-slate-600">Every Class 12 chapter covered here simultaneously prepares your CBSE Physics/Chemistry boards and ~55% of JEE.</p>
+        </div>
+        <input
+          type="text"
+          id="searchDecJan"
+          placeholder="Filter by chapter, subject, or date..."
+          class="px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 w-full sm:w-64"
+        />
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto max-h-[68vh]">
+          <table class="w-full text-left border-collapse">
+            <thead class="sticky top-0 bg-slate-100 border-b border-slate-200 text-xs uppercase tracking-wider text-slate-600 z-10">
+              <tr>
+                <th class="py-3 px-3 font-bold w-12 text-center">Done</th>
+                <th class="py-3 px-3 font-bold w-28">Date</th>
+                <th class="py-3 px-3 font-bold w-32">Phase Tag</th>
+                <th class="py-3 px-3 font-bold bg-sky-50/80 text-sky-900">06:30–10:30 AM (Physics)</th>
+                <th class="py-3 px-3 font-bold bg-amber-50/80 text-amber-900">11:30–03:00 PM (Chemistry)</th>
+                <th class="py-3 px-3 font-bold bg-purple-50/80 text-purple-900">04:30–08:00 PM (Maths)</th>
+                <th class="py-3 px-3 font-bold bg-emerald-50/80 text-emerald-900">09:00–11:00 PM (Night Drill)</th>
+              </tr>
+            </thead>
+            <tbody id="decJanTableBody" class="divide-y divide-slate-200 text-xs sm:text-sm">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: DAY-BY-DAY PLAN (JAN 29 - APR 1) -->
+    <section id="tab-febapr" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Phase 2 & 3: CBSE Boards (Feb 16 & 27) + March Class 11 & Mock Blitz (63 Days)</h2>
+          <p class="text-xs sm:text-sm text-slate-600">Includes dedicated board sprints before Feb 16 (Physics) and Feb 27 (Chemistry), followed by 33 uninterrupted days for April JEE.</p>
+        </div>
+        <input
+          type="text"
+          id="searchFebApr"
+          placeholder="Filter by chapter, mock, or date..."
+          class="px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 w-full sm:w-64"
+        />
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto max-h-[68vh]">
+          <table class="w-full text-left border-collapse">
+            <thead class="sticky top-0 bg-slate-100 border-b border-slate-200 text-xs uppercase tracking-wider text-slate-600 z-10">
+              <tr>
+                <th class="py-3 px-3 font-bold w-12 text-center">Done</th>
+                <th class="py-3 px-3 font-bold w-28">Date</th>
+                <th class="py-3 px-3 font-bold w-36">Sprint Mode</th>
+                <th class="py-3 px-3 font-bold bg-sky-50/80 text-sky-900">06:30–10:30 AM (Block 1)</th>
+                <th class="py-3 px-3 font-bold bg-amber-50/80 text-amber-900">11:30–03:00 PM (Block 2)</th>
+                <th class="py-3 px-3 font-bold bg-purple-50/80 text-purple-900">04:30–08:00 PM (Block 3)</th>
+                <th class="py-3 px-3 font-bold bg-emerald-50/80 text-emerald-900">09:00–11:00 PM (Night Drill)</th>
+              </tr>
+            </thead>
+            <tbody id="febAprTableBody" class="divide-y divide-slate-200 text-xs sm:text-sm">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: HIGH-YIELD CHAPTER TRACKER -->
+    <section id="tab-chapters" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <h2 class="text-lg font-bold text-slate-900">High-Yield 80/20 Syllabus Checklist (JEE + CBSE Overlap)</h2>
+        <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+          Check off each chapter once you finish One-Shot/Notes + NCERT (for Class 12) + 50 JEE Main PYQs (2021–2026).
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5" id="chapterCardsContainer">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50">
+    Saved!
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. HOURLY ROUTINE DATA ACROSS ALL 4 PHASES
+    // =========================================================================
+    const hourlyPhases = {
+      p1: [
+        { time: "06:00 AM – 06:30 AM", dur: "30 mins", tag: "Recharge", color: "slate", task: "Wake up, hydrate, quick mobility/cold water splash, review today's 3 chapter targets.", out: "Zero phone usage" },
+        { time: "06:30 AM – 08:30 AM", dur: "2.0 hrs", tag: "Physics Theory", color: "sky", task: "Class 12 Physics High-Yield Concept + Derivations (Electrostatics, Current, Optics, Modern).", out: "Short formula & derivation sheet" },
+        { time: "08:30 AM – 10:30 AM", dur: "2.0 hrs", tag: "Physics PYQs", color: "sky", task: "Solve 35–40 JEE Main PYQs (2022–2026) + NCERT Back Exercises for CBSE Board readiness.", out: "35+ timed questions solved" },
+        { time: "10:30 AM – 11:30 AM", dur: "1.0 hr", tag: "Recharge", color: "slate", task: "Breakfast, shower, and complete mental reset away from screens.", out: "Rested & fueled" },
+        { time: "11:30 AM – 01:30 PM", dur: "2.0 hrs", tag: "Chemistry NCERT", color: "amber", task: "Line-by-line NCERT reading (Organic named reactions, Coordination, Electrochemistry, d & f block).", out: "Highlighted NCERT + reaction map" },
+        { time: "01:30 PM – 03:00 PM", dur: "1.5 hrs", tag: "Chemistry PYQs", color: "amber", task: "Solve 40 JEE Main Chemistry PYQs + NCERT Intext/Back questions (crucial for Feb 27 board).", out: "40 PYQs + board Qs done" },
+        { time: "03:00 PM – 04:30 PM", dur: "1.5 hrs", tag: "Recharge", color: "slate", task: "Lunch + 30-min power nap (strict alarm) + light walk.", out: "Afternoon fatigue cleared" },
+        { time: "04:30 PM – 06:30 PM", dur: "2.0 hrs", tag: "Maths Concept", color: "purple", task: "High-weightage Maths lecture/notes (Vectors, 3D, Matrices, Determinants, Differential Eqns).", out: "Solved class illustrations" },
+        { time: "06:30 PM – 08:00 PM", dur: "1.5 hrs", tag: "Maths Drill", color: "purple", task: "Timed problem solving: 25–30 JEE Main Maths PYQs with a strict 3-minute per question cap.", out: "25+ Maths PYQs solved" },
+        { time: "08:00 PM – 09:00 PM", dur: "1.0 hr", tag: "Recharge", color: "slate", task: "Dinner + family time / light walk.", out: "Evening break" },
+        { time: "09:00 PM – 11:00 PM", dur: "2.0 hrs", tag: "Night Revision", color: "emerald", task: "Re-solve wrong questions from today, update Mistake Notebook, and memorize 15 organic reactions/formulas.", out: "Mistake log updated" },
+        { time: "11:00 PM – 06:00 AM", dur: "7.0 hrs", tag: "Recharge", color: "slate", task: "Lights out. Deep sleep to consolidate memory and problem-solving speed.", out: "7 hrs recovery sleep" }
+      ],
+      p2a: [
+        { time: "06:00 AM – 06:30 AM", dur: "30 mins", tag: "Recharge", color: "slate", task: "Wake up, hydrate, review CBSE Physics blueprint & derivation checklist.", out: "Morning focus" },
+        { time: "06:30 AM – 09:30 AM", dur: "3.0 hrs", tag: "Physics Boards", color: "sky", task: "Write out all Class 12 CBSE derivations by hand (Gauss Law, Moving Coil Galvanometer, Lens Maker, YDSE).", out: "100% derivation recall" },
+        { time: "09:30 AM – 10:30 AM", dur: "1.0 hr", tag: "Physics NCERT", color: "sky", task: "Solve NCERT Exemplar & Additional Exercises + Case-Study / Assertion-Reason questions.", out: "CBSE pattern mastery" },
+        { time: "10:30 AM – 11:30 AM", dur: "1.0 hr", tag: "Recharge", color: "slate", task: "Breakfast + bath.", out: "Break" },
+        { time: "11:30 AM – 02:30 PM", dur: "3.0 hrs", tag: "Mock Exam", color: "emerald", task: "STRICT 3-HOUR CBSE PHYSICS SAMPLE PAPER (10:30 AM–1:30 PM exam rhythm) with full step-marking presentation.", out: "Full 70-mark paper written" },
+        { time: "02:30 PM – 04:00 PM", dur: "1.5 hrs", tag: "Recharge", color: "slate", task: "Lunch + 30-min power nap.", out: "Recovery" },
+        { time: "04:00 PM – 06:30 PM", dur: "2.5 hrs", tag: "Physics Boards", color: "sky", task: "Check morning sample paper against official CBSE marking scheme; rewrite weak answers and diagrams.", out: "Weak units patched" },
+        { time: "06:30 PM – 08:00 PM", dur: "1.5 hrs", tag: "Maths Touch", color: "purple", task: "Keep JEE Maths alive: 20 mixed PYQs from Vectors/3D/Matrices so speed doesn't rust.", out: "20 JEE PYQs solved" },
+        { time: "08:00 PM – 09:00 PM", dur: "1.0 hr", tag: "Recharge", color: "slate", task: "Dinner & relax.", out: "Break" },
+        { time: "09:00 PM – 11:00 PM", dur: "2.0 hrs", tag: "Night Revision", color: "sky", task: "Rapid flashcard revision of all Physics formulas, ray/wave optics diagrams, and semiconductor graphs.", out: "Zero blind spots" },
+        { time: "11:00 PM – 06:00 AM", dur: "7.0 hrs", tag: "Recharge", color: "slate", task: "Sleep.", out: "7 hrs sleep" }
+      ],
+      p2b: [
+        { time: "06:00 AM – 06:30 AM", dur: "30 mins", tag: "Recharge", color: "slate", task: "Wake up, hydrate, review Organic Named Reactions & Reagents sheet.", out: "Morning focus" },
+        { time: "06:30 AM – 09:30 AM", dur: "3.0 hrs", tag: "Chemistry NCERT", color: "amber", task: "Line-by-line NCERT Physical & Inorganic Chemistry (Electrochemistry, Kinetics, d & f block, Coordination).", out: "Every NCERT table memorized" },
+        { time: "09:30 AM – 10:30 AM", dur: "1.0 hr", tag: "Chemistry Boards", color: "amber", task: "Solve all NCERT Intext & Back Exercises (CBSE lifts 80% of Chemistry questions directly from here).", out: "NCERT back Qs completed" },
+        { time: "10:30 AM – 11:30 AM", dur: "1.0 hr", tag: "Recharge", color: "slate", task: "Breakfast + bath.", out: "Break" },
+        { time: "11:30 AM – 02:30 PM", dur: "3.0 hrs", tag: "Mock Exam", color: "emerald", task: "STRICT 3-HOUR CBSE CHEMISTRY SAMPLE PAPER / PYQ PAPER with complete mechanisms & IUPAC names.", out: "Full 70-mark paper written" },
+        { time: "02:30 PM – 04:00 PM", dur: "1.5 hrs", tag: "Recharge", color: "slate", task: "Lunch + power nap.", out: "Recovery" },
+        { time: "04:00 PM – 07:00 PM", dur: "3.0 hrs", tag: "Chemistry NCERT", color: "amber", task: "Organic Chemistry Conversions, Distinguishing Tests (Tollens, Fehling, Hinsberg, Iodoform) & Biomolecules.", out: "All 12th Organic locked" },
+        { time: "07:00 PM – 08:00 PM", dur: "1.0 hr", tag: "Physics Touch", color: "sky", task: "15 JEE Main Physics PYQs (Modern Physics / Current) to stay sharp for March.", out: "15 JEE PYQs solved" },
+        { time: "08:00 PM – 09:00 PM", dur: "1.0 hr", tag: "Recharge", color: "slate", task: "Dinner & relax.", out: "Break" },
+        { time: "09:00 PM – 11:00 PM", dur: "2.0 hrs", tag: "Night Revision", color: "amber", task: "Write out 25 organic conversions & Nernst/rate law formulas from memory before sleeping.", out: "Active recall check" },
+        { time: "11:00 PM – 06:00 AM", dur: "7.0 hrs", tag: "Recharge", color: "slate", task: "Sleep.", out: "7 hrs sleep" }
+      ],
+      p3: [
+        { time: "06:00 AM – 06:30 AM", dur: "30 mins", tag: "Recharge", color: "slate", task: "Wake up, hydrate, review Formula Notebook.", out: "Ready for 9 AM shift" },
+        { time: "06:30 AM – 08:45 AM", dur: "2.25 hrs", tag: "Physics 11th", color: "sky", task: "High-Yield Class 11 Physics (Kinematics, NLM, WPE, Gravitation, Thermodynamics, KTG, SHM).", out: "40 Class 11 PYQs solved" },
+        { time: "09:00 AM – 12:00 PM", dur: "3.0 hrs", tag: "Mock Exam", color: "emerald", task: "ALTERNATE DAYS: Full 3-Hour JEE Main CBT Mock (9 AM–12 PM). Non-mock days: Class 11 Chemistry (GOC, Hydrocarbons, Chem Bonding, Equilibrium).", out: "Real exam stamina built" },
+        { time: "12:00 PM – 01:30 PM", dur: "1.5 hrs", tag: "Recharge", color: "slate", task: "Lunch + full mental break.", out: "Reset" },
+        { time: "01:30 PM – 04:00 PM", dur: "2.5 hrs", tag: "Mock Analysis", color: "emerald", task: "Deep-dive Mock Analysis: categorize every unattempted/wrong Q into Concept Gap vs Silly Error vs Time Trap.", out: "All 75 mock Qs mastered" },
+        { time: "04:00 PM – 07:30 PM", dur: "3.5 hrs", tag: "Maths 11th+12th", color: "purple", task: "High-Yield Maths Blitz (Sequence & Series, Binomial, Quadratic, Conic Sections, Definite Integration, Area).", out: "45 timed Maths PYQs" },
+        { time: "07:30 PM – 08:30 PM", dur: "1.0 hr", tag: "Recharge", color: "slate", task: "Dinner & walk.", out: "Break" },
+        { time: "08:30 PM – 11:00 PM", dur: "2.5 hrs", tag: "Chemistry NCERT", color: "amber", task: "Rapid NCERT Inorganic + Organic revision + 40 mixed Chemistry PYQs (target 75+ marks in Chem).", out: "High-speed Chem accuracy" },
+        { time: "11:00 PM – 06:00 AM", dur: "7.0 hrs", tag: "Recharge", color: "slate", task: "Sleep.", out: "7 hrs sleep" }
+      ]
+    };
+
+    // =========================================================================
+    // 2. COMPLETE 115-DAY SCHEDULE GENERATOR (DEC 8, 2026 -> APR 1, 2027)
+    // =========================================================================
+    const rawSchedule = [
+      // DEC 8 - DEC 31 (Class 12 Foundation + JEE High Yield)
+      { date: "Dec 08, 2026", phase: "P1: 12th Sprint", p: "Electrostatics Pt 1 (Coulomb, Field, Dipole)", c: "Solutions (Concentration, Raoult, Colligative)", m: "Matrices & Determinants (Properties, Inverse)", n: "30 PYQs each + Error Log" },
+      { date: "Dec 09, 2026", phase: "P1: 12th Sprint", p: "Electrostatics Pt 2 (Gauss Law + CBSE Derivations)", c: "Solutions NCERT Back Qs + 40 JEE PYQs", m: "System of Linear Equations (Cramer's Rule)", n: "Gauss Law derivation by heart" },
+      { date: "Dec 10, 2026", phase: "P1: 12th Sprint", p: "Electric Potential & Capacitance (Dielectrics)", c: "Electrochemistry Pt 1 (Nernst Eqn, Conductance)", m: "Vector Algebra Pt 1 (Dot & Cross Product)", n: "40 PYQs + Formula Sheet" },
+      { date: "Dec 11, 2026", phase: "P1: 12th Sprint", p: "Capacitance Circuits + 45 JEE PYQs", c: "Electrochemistry Pt 2 (Batteries, Faraday + NCERT)", m: "Vector Algebra Pt 2 (Scalar Triple Product)", n: "Nernst numericals drill" },
+      { date: "Dec 12, 2026", phase: "P1: 12th Sprint", p: "Current Electricity Pt 1 (Drift, Ohm, Kirchhoff)", c: "Chemical Kinetics Pt 1 (Rate Law, 1st Order)", m: "3D Geometry Pt 1 (Lines, Shortest Distance)", n: "45 PYQs + Mistake Review" },
+      { date: "Dec 13, 2026", phase: "P1: 12th Sprint", p: "Current Electricity Pt 2 (Meter Bridge, Potentiometer)", c: "Chemical Kinetics Pt 2 (Arrhenius + NCERT Qs)", m: "3D Geometry Pt 2 (Planes & Line-Plane Mix)", n: "3D Geometry 35 PYQs" },
+      { date: "Dec 14, 2026", phase: "P1: Weekly Test", p: "WEEKLY PART TEST 1 (Electrostatics + Current)", c: "WEEKLY PART TEST 1 (Solutions + Electro + Kinetics)", m: "WEEKLY PART TEST 1 (Matrices, Vectors, 3D)", n: "Full 3-hr test analysis" },
+      { date: "Dec 15, 2026", phase: "P1: 12th Sprint", p: "Moving Charges & Magnetism Pt 1 (Biot-Savart, Ampere)", c: "d & f Block Elements Pt 1 (NCERT Line-by-Line)", m: "Functions & Inverse Trig (Domain, Range, Graphs)", n: "KMnO4 & K2Cr2O7 reactions" },
+      { date: "Dec 16, 2026", phase: "P1: 12th Sprint", p: "Moving Charges Pt 2 (Force, Galvanometer Derivation)", c: "d & f Block Pt 2 (Lanthanoids + NCERT Back Qs)", m: "Limits, Continuity & Differentiability", n: "40 Magnetism PYQs" },
+      { date: "Dec 17, 2026", phase: "P1: 12th Sprint", p: "Magnetism & Matter (Dia/Para/Ferro NCERT)", c: "Coordination Compounds Pt 1 (IUPAC, Isomerism)", m: "Method of Differentiation + Tangents/Normals", n: "Coordination IUPAC 40 Qs" },
+      { date: "Dec 18, 2026", phase: "P1: 12th Sprint", p: "Electromagnetic Induction (Faraday, Lenz, Self/Mutual)", c: "Coordination Compounds Pt 2 (VBT, CFT + NCERT)", m: "Application of Derivatives (Maxima & Minima)", n: "CFT magnetic moment drill" },
+      { date: "Dec 19, 2026", phase: "P1: 12th Sprint", p: "Alternating Current (LCR Series, Resonance, Transformer)", c: "Haloalkanes & Haloarenes Pt 1 (SN1/SN2, NCERT)", m: "Indefinite Integration (Substitution & Parts)", n: "45 EMI + AC PYQs" },
+      { date: "Dec 20, 2026", phase: "P1: 12th Sprint", p: "EM Waves (Spectrum & Properties NCERT)", c: "Haloalkanes Pt 2 (Polyhalogen + Conversions)", m: "Definite Integration Pt 1 (King's Property)", n: "Organic Reaction Map 1" },
+      { date: "Dec 21, 2026", phase: "P1: Weekly Test", p: "WEEKLY PART TEST 2 (Magnetism + EMI + AC)", c: "WEEKLY PART TEST 2 (d-block + Coord + Haloalkanes)", m: "WEEKLY PART TEST 2 (Calculus Pt 1)", n: "Deep error log cleanup" },
+      { date: "Dec 22, 2026", phase: "P1: 12th Sprint", p: "Ray Optics Pt 1 (Reflection, Refraction, TIR, Prism)", c: "Alcohols, Phenols & Ethers Pt 1 (NCERT Mechanisms)", m: "Definite Integration Pt 2 (Leibniz & Wallis)", n: "Prism & Lens Maker derivation" },
+      { date: "Dec 23, 2026", phase: "P1: 12th Sprint", p: "Ray Optics Pt 2 (Lens Maker, Microscope, Telescope)", c: "Alcohols, Phenols & Ethers Pt 2 (Reimer-Tiemann, Kolbe)", m: "Area Under Curves (Standard Parabola/Line Areas)", n: "40 Ray Optics PYQs" },
+      { date: "Dec 24, 2026", phase: "P1: 12th Sprint", p: "Wave Optics Pt 1 (Huygens Derivations, YDSE)", c: "Aldehydes & Ketones Pt 1 (Nucleophilic Addition)", m: "Differential Equations (Linear & Homogeneous)", n: "YDSE fringe shift PYQs" },
+      { date: "Dec 25, 2026", phase: "P1: 12th Sprint", p: "Wave Optics Pt 2 (Diffraction + 40 PYQs)", c: "Aldehydes & Ketones Pt 2 (Aldol, Cannizzaro, Tests)", m: "Differential Equations 40 PYQs + Calculus Recap", n: "Tollens/Fehling/Iodoform drill" },
+      { date: "Dec 26, 2026", phase: "P1: 12th Sprint", p: "Dual Nature of Radiation (Photoelectric + de Broglie)", c: "Carboxylic Acids (Acidity Order + NCERT Back Qs)", m: "Probability Pt 1 (Conditional, Bayes Theorem)", n: "45 Dual Nature PYQs" },
+      { date: "Dec 27, 2026", phase: "P1: 12th Sprint", p: "Atoms & Nuclei (Bohr Model, Binding Energy, Mass Defect)", c: "Amines (Basicity Order, Hinsberg, Diazonium Salts)", m: "Probability Pt 2 (Binomial Distribution + 35 PYQs)", n: "Modern Physics formula lock" },
+      { date: "Dec 28, 2026", phase: "P1: 12th Sprint", p: "Semiconductors (p-n Junction, Rectifier, Zener, Gates)", c: "Biomolecules (Carbohydrates, Proteins, DNA NCERT)", m: "Statistics (Mean, Variance, Standard Deviation)", n: "Semiconductor 45 PYQs" },
+      { date: "Dec 29, 2026", phase: "P1: Weekly Test", p: "FULL CLASS 12 SYLLABUS MOCK TEST (JEE PATTERN)", c: "FULL CLASS 12 SYLLABUS MOCK TEST (JEE PATTERN)", m: "FULL CLASS 12 SYLLABUS MOCK TEST (JEE PATTERN)", n: "3-hr mock analysis + score check" },
+      { date: "Dec 30, 2026", phase: "P1: 11th Bridge", p: "Units & Dimensions + Errors + Kinematics 1D/2D", c: "Some Basic Concepts (Mole Concept) + Atomic Structure", m: "Quadratic Equations (Location of Roots, Nature)", n: "50 high-speed PYQs" },
+      { date: "Dec 31, 2026", phase: "P1: 11th Bridge", p: "Laws of Motion + Friction (Pulley & Wedge PYQs)", c: "Chemical Bonding Pt 1 (VSEPR, Hybridization, Dipole)", m: "Sequence & Series (AP, GP, AGP, Sigma Series)", n: "Year-end revision & reset" },
+
+      // JAN 1 - JAN 28 (High-Yield 11th + Jan Attempt Mocks)
+      { date: "Jan 01, 2027", phase: "P1: 11th Bridge", p: "Work, Power & Energy (Vertical Circle, Conservation)", c: "Chemical Bonding Pt 2 (MOT Bond Order + H-Bonding)", m: "Binomial Theorem Pt 1 (General & Middle Term)", n: "45 Chemical Bonding PYQs" },
+      { date: "Jan 02, 2027", phase: "P1: 11th Bridge", p: "Gravitation (Kepler, Satellites, Escape Velocity)", c: "Thermodynamics (1st Law, Enthalpy, Hess Law)", m: "Binomial Theorem Pt 2 (Remainder & Series PYQs)", n: "Gravitation = Electrostatics link" },
+      { date: "Jan 03, 2027", phase: "P1: 11th Bridge", p: "Thermodynamics & KTG (Cp/Cv, Carnot, Processes)", c: "Chemical & Ionic Equilibrium (Kp/Kc, pH, Buffer)", m: "Straight Lines (Pair of Lines, Distance, Locus)", n: "45 Thermo + KTG PYQs" },
+      { date: "Jan 04, 2027", phase: "P1: Mock Blitz", p: "FULL JEE MAIN MOCK TEST #1 (9 AM – 12 PM)", c: "FULL JEE MAIN MOCK TEST #1 (9 AM – 12 PM)", m: "FULL JEE MAIN MOCK TEST #1 (9 AM – 12 PM)", n: "Identify top 5 weak topics" },
+      { date: "Jan 05, 2027", phase: "P1: 11th Bridge", p: "Oscillations (SHM Time Period, Spring-Block, Energy)", c: "GOC Pt 1 (Inductive, Resonance, Hyperconjugation)", m: "Circles (Tangents, Chords, Orthogonal Circles)", n: "GOC Acid/Base stability 50 Qs" },
+      { date: "Jan 06, 2027", phase: "P1: 11th Bridge", p: "Waves (String Waves, Organ Pipes, Doppler Effect)", c: "GOC Pt 2 (Isomerism + Carbocation Rearrangement)", m: "Conic Sections Pt 1 (Parabola Standard Tangents)", n: "40 Waves PYQs" },
+      { date: "Jan 07, 2027", phase: "P1: 11th Bridge", p: "Rotational Motion Pt 1 (Moment of Inertia, Torque)", c: "Hydrocarbons Pt 1 (Alkanes & Alkenes Mechanisms)", m: "Conic Sections Pt 2 (Ellipse & Hyperbola Basics)", n: "MOI standard table drill" },
+      { date: "Jan 08, 2027", phase: "P1: Mock Blitz", p: "FULL JEE MAIN MOCK TEST #2 (9 AM – 12 PM)", c: "FULL JEE MAIN MOCK TEST #2 (9 AM – 12 PM)", m: "FULL JEE MAIN MOCK TEST #2 (9 AM – 12 PM)", n: "Mock #2 error log update" },
+      { date: "Jan 09, 2027", phase: "P1: 11th Bridge", p: "Rotational Motion Pt 2 (Angular Momentum, Rolling)", c: "Hydrocarbons Pt 2 (Alkynes & Benzene Electrophilic Sub)", m: "Permutations & Combinations (Selection, Distribution)", n: "40 Hydrocarbons PYQs" },
+      { date: "Jan 10, 2027", phase: "P1: 11th Bridge", p: "Mechanical Properties of Solids & Fluids (Bernoulli)", c: "Periodic Table (Trends in Radius, IE, EA, EN)", m: "Complex Numbers (Modulus, Argument, Cube Roots)", n: "Bernoulli & Viscosity 35 PYQs" },
+      { date: "Jan 11, 2027", phase: "P1: Revision", p: "Class 12 Electrodynamics Rapid Revision + 40 PYQs", c: "Class 12 Physical Chem Rapid Revision + 40 PYQs", m: "Vectors & 3D Rapid Revision + 35 PYQs", n: "Formula notebook marathon" },
+      { date: "Jan 12, 2027", phase: "P1: Mock Blitz", p: "FULL JEE MAIN MOCK TEST #3 (9 AM – 12 PM)", c: "FULL JEE MAIN MOCK TEST #3 (9 AM – 12 PM)", m: "FULL JEE MAIN MOCK TEST #3 (9 AM – 12 PM)", n: "Time management calibration" },
+      { date: "Jan 13, 2027", phase: "P1: Revision", p: "Optics + Modern Physics Rapid Revision + 45 PYQs", c: "Class 12 Organic Reactions Rapid Revision + 45 PYQs", m: "Calculus (Limits to DE) Rapid Revision + 35 PYQs", n: "Review all organic reagents" },
+      { date: "Jan 14, 2027", phase: "P1: Revision", p: "11th Mechanics & Thermo Rapid Revision + 40 PYQs", c: "Inorganic NCERT (Periodic, Bonding, d-block, Coord)", m: "Algebra (Matrices, Seq & Series, Binomial, Quad)", n: "Inorganic exceptions list" },
+      { date: "Jan 15, 2027", phase: "P1: Mock Blitz", p: "FULL JEE MAIN MOCK TEST #4 (2026 Actual Paper)", c: "FULL JEE MAIN MOCK TEST #4 (2026 Actual Paper)", m: "FULL JEE MAIN MOCK TEST #4 (2026 Actual Paper)", n: "Mock #4 complete analysis" },
+      { date: "Jan 16, 2027", phase: "P1: Revision", p: "Semiconductors + EM Waves + Gravitation PYQ Drill", c: "Biomolecules + Solutions + Kinetics NCERT Drill", m: "Coordinate Geometry + Statistics + Probability Drill", n: "Light study after 9 PM" },
+      { date: "Jan 17, 2027", phase: "P1: Mock Blitz", p: "FULL JEE MAIN MOCK TEST #5 (Final Jan Dress Rehearsal)", c: "FULL JEE MAIN MOCK TEST #5 (Final Jan Dress Rehearsal)", m: "FULL JEE MAIN MOCK TEST #5 (Final Jan Dress Rehearsal)", n: "Finalize exam-day strategy" },
+      { date: "Jan 18, 2027", phase: "P1: Taper", p: "Formula Sheet Revision Only (No heavy new problems)", c: "NCERT Highlighted Lines + Named Reactions Only", m: "Key Identities & Standard Integrals Review", n: "Pack admit card & ID" },
+      { date: "Jan 19, 2027", phase: "P1: Taper", p: "Light morning formula glance + complete mental rest", c: "Light inorganic tables glance + calm mindset", m: "Zero stress — trust your 43-day sprint", n: "Sleep by 10:00 PM sharp" },
+      { date: "Jan 20, 2027", phase: "JEE SESSION 1", p: "JEE MAIN SESSION 1 WINDOW (Jan 20–28) — Exam / Memory Paper", c: "Solve today's shift memory-based Chemistry paper", m: "Solve today's shift memory-based Maths paper", n: "Note shift difficulty & topics" },
+      { date: "Jan 21, 2027", phase: "JEE SESSION 1", p: "JEE MAIN SESSION 1 WINDOW — Exam / Shift Analysis", c: "Memory-based paper drill + NCERT gap check", m: "Memory-based paper drill + speed check", n: "Rest & recover" },
+      { date: "Jan 22, 2027", phase: "JEE SESSION 1", p: "JEE MAIN SESSION 1 WINDOW — Exam / Shift Analysis", c: "Memory-based paper drill", m: "Memory-based paper drill", n: "Rest & recover" },
+      { date: "Jan 23, 2027", phase: "JEE SESSION 1", p: "JEE MAIN SESSION 1 WINDOW — Exam / Shift Analysis", c: "Memory-based paper drill", m: "Memory-based paper drill", n: "Rest & recover" },
+      { date: "Jan 24, 2027", phase: "JEE SESSION 1", p: "JEE MAIN SESSION 1 WINDOW — Exam / Shift Analysis", c: "Memory-based paper drill", m: "Memory-based paper drill", n: "Rest & recover" },
+      { date: "Jan 25, 2027", phase: "JEE SESSION 1", p: "JEE MAIN SESSION 1 WINDOW — Exam / Shift Analysis", c: "Memory-based paper drill", m: "Memory-based paper drill", n: "Rest & recover" },
+      { date: "Jan 26, 2027", phase: "JEE SESSION 1", p: "JEE MAIN SESSION 1 WINDOW — Exam / Shift Analysis", c: "Memory-based paper drill", m: "Memory-based paper drill", n: "Rest & recover" },
+      { date: "Jan 27, 2027", phase: "JEE SESSION 1", p: "JEE MAIN SESSION 1 WINDOW — Exam / Shift Analysis", c: "Memory-based paper drill", m: "Memory-based paper drill", n: "Rest & recover" },
+      { date: "Jan 28, 2027", phase: "JEE SESSION 1", p: "Session 1 Concludes — Organize CBSE Physics Notes", c: "Organize CBSE Chemistry NCERT & Sample Papers", m: "Light Maths maintenance (20 Qs)", n: "Switch gears to CBSE Boards!" },
+
+      // JAN 29 - FEB 16 (CBSE PHYSICS IMPROVEMENT SPRINT)
+      { date: "Jan 29, 2027", phase: "P2A: CBSE Phy", p: "Ch 1 & 2: Electric Charges, Gauss Law & Potential Derivations", c: "CBSE Physics NCERT Back Exercises (Ch 1 & 2)", m: "JEE Maths Maintenance: 20 Matrices/Determinants PYQs", n: "Write 5 derivations blind" },
+      { date: "Jan 30, 2027", phase: "P2A: CBSE Phy", p: "Ch 3: Current Electricity (Drift Velocity, Kirchhoff, Cells)", c: "CBSE Physics NCERT Back Exercises (Ch 3)", m: "JEE Maths Maintenance: 20 Vectors PYQs", n: "5-yr CBSE Current Qs" },
+      { date: "Jan 31, 2027", phase: "P2A: CBSE Phy", p: "Ch 4 & 5: Moving Charges, Galvanometer, Magnetism NCERT", c: "CBSE Physics NCERT Back Exercises (Ch 4 & 5)", m: "JEE Maths Maintenance: 20 3D Geometry PYQs", n: "Galvanometer conversion drill" },
+      { date: "Feb 01, 2027", phase: "P2A: CBSE Phy", p: "Ch 6 & 7: EMI & AC (AC Generator, Transformer, LCR)", c: "CBSE Physics NCERT Back Exercises (Ch 6 & 7)", m: "JEE Maths Maintenance: 20 Integration PYQs", n: "AC phasor diagrams drill" },
+      { date: "Feb 02, 2027", phase: "P2A: CBSE Phy", p: "Ch 8 & 9: EM Waves + Ray Optics (Lens Maker, Prism)", c: "CBSE Physics NCERT Back Exercises (Ch 8 & 9)", m: "JEE Maths Maintenance: 20 Diff Eqns PYQs", n: "Optical instruments ray diagrams" },
+      { date: "Feb 03, 2027", phase: "P2A: CBSE Phy", p: "Ch 10: Wave Optics (Huygens Reflection/Refraction, YDSE)", c: "CBSE Physics NCERT Back Exercises (Ch 10)", m: "JEE Maths Maintenance: 20 Seq & Series PYQs", n: "Diffraction vs Interference" },
+      { date: "Feb 04, 2027", phase: "P2A: CBSE Phy", p: "Ch 11, 12, 13: Dual Nature, Atoms & Nuclei NCERT", c: "CBSE Physics NCERT Back Exercises (Ch 11–13)", m: "JEE Maths Maintenance: 20 Quadratic/Binomial PYQs", n: "Binding energy curve & graphs" },
+      { date: "Feb 05, 2027", phase: "P2A: CBSE Phy", p: "Ch 14: Semiconductors (Rectifiers, V-I Characteristics)", c: "CBSE Case-Study & Assertion-Reason Practice", m: "JEE Maths Maintenance: 20 Probability PYQs", n: "All 14 chapters NCERT done!" },
+      { date: "Feb 06, 2027", phase: "P2A: CBSE Phy", p: "CBSE PHYSICS SAMPLE PAPER #1 (10:30 AM – 1:30 PM)", c: "Marking Scheme Evaluation & Answer Presentation Fix", m: "Rewrite all lost-mark subjective answers", n: "Formula & SI units check" },
+      { date: "Feb 07, 2027", phase: "P2A: CBSE Phy", p: "CBSE 2026 Board Paper Solving (Timed 3 Hours)", c: "Analyze 2026 Board Paper + Weak Chapter Patch", m: "JEE Maths Maintenance: 25 Mixed PYQs", n: "Ray/Wave optics numericals" },
+      { date: "Feb 08, 2027", phase: "P2A: CBSE Phy", p: "CBSE PHYSICS SAMPLE PAPER #2 (10:30 AM – 1:30 PM)", c: "Marking Scheme Evaluation & Diagram Neatness Check", m: "Electrostatics + Magnetism 5-mark Qs drill", n: "Derivations speed test" },
+      { date: "Feb 09, 2027", phase: "P2A: CBSE Phy", p: "CBSE 2025 Board Paper Solving (Timed 3 Hours)", c: "Analyze 2025 Board Paper + NCERT Exemplar MCQs", m: "JEE Maths Maintenance: 25 Mixed PYQs", n: "Modern Physics & Semi Qs" },
+      { date: "Feb 10, 2027", phase: "P2A: CBSE Phy", p: "CBSE PHYSICS SAMPLE PAPER #3 (10:30 AM – 1:30 PM)", c: "Marking Scheme Evaluation", m: "Revise all Class 12 Physics NCERT Blue Boxes", n: "Graphs & definitions drill" },
+      { date: "Feb 11, 2027", phase: "P2A: CBSE Phy", p: "Part 1 Book Marathon (Ch 1 to Ch 7 Complete Revision)", c: "Solve top 30 3-mark & 5-mark questions from Book 1", m: "Light JEE Maths (15 PYQs)", n: "Book 1 derivations check" },
+      { date: "Feb 12, 2027", phase: "P2A: CBSE Phy", p: "Part 2 Book Marathon (Ch 8 to Ch 14 Complete Revision)", c: "Solve top 30 3-mark & 5-mark questions from Book 2", m: "Light JEE Maths (15 PYQs)", n: "Book 2 ray diagrams check" },
+      { date: "Feb 13, 2027", phase: "P2A: CBSE Phy", p: "CBSE PHYSICS SAMPLE PAPER #4 (Final Timed Practice)", c: "Strict self-grading (Target 62+/70)", m: "Patch any remaining numerical formula gaps", n: "Review mistake list" },
+      { date: "Feb 14, 2027", phase: "P2A: CBSE Phy", p: "Full Syllabus Derivation Marathon (All 22 Key Derivations)", c: "All NCERT Diagrams + Graphs + Definitions Review", m: "Assertion-Reason & Case Study Quick Check", n: "Keep evening calm" },
+      { date: "Feb 15, 2027", phase: "P2A: CBSE Phy", p: "Formula Sheet + Ray Diagrams + Semiconductor Circuits", c: "Light revision of weak numericals only", m: "Pack stationery, blue pens, scale, admit card", n: "Sleep by 10:00 PM sharp" },
+      { date: "Feb 16, 2027", phase: "EXAM: CBSE PHY", p: "CBSE CLASS 12 PHYSICS BOARD EXAM (10:30 AM – 1:30 PM)", c: "Afternoon Rest + Lightly organize Chemistry NCERT", m: "Plan 10-day Chemistry 70/70 sprint", n: "Early sleep — well done!" },
+
+      // FEB 17 - FEB 27 (10-DAY CBSE CHEMISTRY SPRINT)
+      { date: "Feb 17, 2027", phase: "P2B: CBSE Chem", p: "Solutions (NCERT Line-by-Line + All Intext/Back Qs)", c: "Electrochemistry (Nernst, Kohlrausch, Batteries + NCERT)", m: "30 Physical Chem Numericals (Log table & calculation speed)", n: "Write all Physical formulas" },
+      { date: "Feb 18, 2027", phase: "P2B: CBSE Chem", p: "Chemical Kinetics (Integrated Rate Laws, Arrhenius + NCERT)", c: "d & f Block Elements (NCERT Line-by-Line + Reasoning Qs)", m: "5-yr CBSE Physical + d-block Subjective Qs", n: "Memorize KMnO4/K2Cr2O7 eqns" },
+      { date: "Feb 19, 2027", phase: "P2B: CBSE Chem", p: "Coordination Compounds (VBT, CFT, Isomerism, IUPAC + NCERT)", c: "Haloalkanes & Haloarenes (NCERT + Conversions + SN1/SN2)", m: "JEE Physics Touch: 15 Modern Physics PYQs", n: "Coordination reasoning Qs" },
+      { date: "Feb 20, 2027", phase: "P2B: CBSE Chem", p: "Alcohols, Phenols & Ethers (NCERT + Mechanisms + Back Qs)", c: "Aldehydes & Ketones Pt 1 (Name Reactions + NCERT Qs)", m: "Organic Roadmaps & Reagent Functions Drill", n: "20 Organic conversions" },
+      { date: "Feb 21, 2027", phase: "P2B: CBSE Chem", p: "Aldehydes Pt 2 & Carboxylic Acids (Acidity + Tests + NCERT)", c: "Amines (Basicity Order, Hinsberg, Diazonium + NCERT)", m: "Distinguishing Chemical Tests Sheet (All 12th Organic)", n: "Named reactions test" },
+      { date: "Feb 22, 2027", phase: "P2B: CBSE Chem", p: "Biomolecules (Carbohydrates, Amino Acids, Proteins, Vitamins)", c: "CBSE CHEMISTRY SAMPLE PAPER #1 (10:30 AM – 1:30 PM)", m: "Marking Scheme Evaluation + NCERT Gaps Fix", n: "Biomolecules structures" },
+      { date: "Feb 23, 2027", phase: "P2B: CBSE Chem", p: "CBSE 2026 Chemistry Board Paper (Timed 3 Hours)", c: "Analyze 2026 Paper + Organic Conversions Drill (40 Qs)", m: "JEE Maths Touch: 15 Calculus PYQs", n: "Inorganic reasoning Qs" },
+      { date: "Feb 24, 2027", phase: "P2B: CBSE Chem", p: "CBSE CHEMISTRY SAMPLE PAPER #2 (10:30 AM – 1:30 PM)", c: "Marking Scheme Evaluation + Physical Numericals Check", m: "All NCERT Intext Questions Rapid Re-check", n: "IUPAC & Nomenclature drill" },
+      { date: "Feb 25, 2027", phase: "P2B: CBSE Chem", p: "Complete Physical + Inorganic NCERT Marathon", c: "Complete Organic NCERT Marathon (All 5 Chapters)", m: "Reasoning Questions (d-block, Coordination, Amines)", n: "Target 65+/70 readiness" },
+      { date: "Feb 26, 2027", phase: "P2B: CBSE Chem", p: "All Named Reactions + Distinguishing Tests + Mechanisms", c: "Physical Chem Formulas + Biomolecules Quick Glance", m: "Pack admit card & stationery — zero stress", n: "Sleep by 10:00 PM sharp" },
+      { date: "Feb 27, 2027", phase: "EXAM: CBSE CHEM", p: "CBSE CLASS 12 CHEMISTRY BOARD EXAM (10:30 AM – 1:30 PM)", c: "BOARDS DONE! Afternoon complete rest & celebration", m: "Set up March JEE Main April Attempt War Room", n: "33 days to April JEE!" },
+
+      // FEB 28 - APR 1 (33-DAY CLASS 11 + MOCK TEST BLITZ)
+      { date: "Feb 28, 2027", phase: "P3: April Blitz", p: "11th Physics: Kinematics 1D/2D + NLM + Friction (60 PYQs)", c: "11th Chem: Mole Concept + Atomic Structure (60 PYQs)", m: "Maths: Quadratic Equations + Complex Numbers (45 PYQs)", n: "Rebuild JEE 3-hr stamina" },
+      { date: "Mar 01, 2027", phase: "P3: April Blitz", p: "11th Physics: Work Power Energy + Circular Motion (60 PYQs)", c: "11th Chem: Periodic Table + Chemical Bonding (65 PYQs)", m: "Maths: Sequence & Series + Binomial Theorem (45 PYQs)", n: "Bonding MOT & VSEPR drill" },
+      { date: "Mar 02, 2027", phase: "P3: April Blitz", p: "FULL JEE MAIN APRIL MOCK #1 (9:00 AM – 12:00 PM)", c: "Mock #1 Deep Analysis (1:30 PM – 4:00 PM)", m: "Maths: Matrices & Determinants Speed Drill (40 PYQs)", n: "Error log entry #1" },
+      { date: "Mar 03, 2027", phase: "P3: April Blitz", p: "11th Physics: Center of Mass + Rotational Motion (60 PYQs)", c: "11th Chem: Thermodynamics + Thermochemistry (60 PYQs)", m: "Maths: Permutations & Combinations + Probability (45 PYQs)", n: "Rotational rolling PYQs" },
+      { date: "Mar 04, 2027", phase: "P3: April Blitz", p: "11th Physics: Gravitation + Mechanical Properties (60 PYQs)", c: "11th Chem: Chemical & Ionic Equilibrium (60 PYQs)", m: "Maths: Straight Lines + Circles (45 PYQs)", n: "Buffer & pH shortcuts" },
+      { date: "Mar 05, 2027", phase: "P3: April Blitz", p: "FULL JEE MAIN APRIL MOCK #2 (9:00 AM – 12:00 PM)", c: "Mock #2 Deep Analysis (1:30 PM – 4:00 PM)", m: "Maths: Conic Sections (Parabola, Ellipse, Hyperbola)", n: "Error log entry #2" },
+      { date: "Mar 06, 2027", phase: "P3: April Blitz", p: "11th Physics: Thermal Properties + KTG + Thermodynamics", c: "11th Chem: GOC Complete Revision + 70 PYQs", m: "Maths: Functions + Inverse Trig + Limits (45 PYQs)", n: "Carnot & polytropic drill" },
+      { date: "Mar 07, 2027", phase: "P3: April Blitz", p: "11th Physics: Oscillations (SHM) + Waves (60 PYQs)", c: "11th Chem: Hydrocarbons + Redox Reactions (65 PYQs)", m: "Maths: Continuity, Differentiability & MOD (45 PYQs)", n: "11th syllabus 100% refreshed!" },
+      { date: "Mar 08, 2027", phase: "P3: April Blitz", p: "FULL JEE MAIN APRIL MOCK #3 (9:00 AM – 12:00 PM)", c: "Mock #3 Deep Analysis (1:30 PM – 4:00 PM)", m: "Maths: AOD (Maxima/Minima + Monotonicity 40 PYQs)", n: "Error log entry #3" },
+      { date: "Mar 09, 2027", phase: "P3: April Blitz", p: "12th Physics JEE Level: Electrostatics + Capacitance (60 PYQs)", c: "12th Chem JEE Level: Solutions + Electrochemistry (60 PYQs)", m: "Maths: Indefinite + Definite Integration (50 PYQs)", n: "King's property speed test" },
+      { date: "Mar 10, 2027", phase: "P3: April Blitz", p: "12th Physics JEE Level: Current Electricity + Circuits (60 PYQs)", c: "12th Chem JEE Level: Chemical Kinetics + d & f Block (65 PYQs)", m: "Maths: Area Under Curves + Differential Equations (45 PYQs)", n: "d-block NCERT exceptions" },
+      { date: "Mar 11, 2027", phase: "P3: April Blitz", p: "FULL JEE MAIN APRIL MOCK #4 (9:00 AM – 12:00 PM)", c: "Mock #4 Deep Analysis (1:30 PM – 4:00 PM)", m: "Maths: Vector Algebra Speed Drill (45 PYQs)", n: "Error log entry #4" },
+      { date: "Mar 12, 2027", phase: "P3: April Blitz", p: "12th Physics JEE Level: Moving Charges + Magnetism (60 PYQs)", c: "12th Chem JEE Level: Coordination Compounds (65 PYQs)", m: "Maths: 3D Geometry (Lines & Planes 50 PYQs)", n: "CFT & Magnetic moment drill" },
+      { date: "Mar 13, 2027", phase: "P3: April Blitz", p: "12th Physics JEE Level: EMI + Alternating Current (60 PYQs)", c: "12th Chem JEE Level: Haloalkanes + Alcohols/Phenols (65 PYQs)", m: "Maths: Statistics + Mathematical Reasoning/Sets (45 PYQs)", n: "Organic mechanism recap" },
+      { date: "Mar 14, 2027", phase: "P3: April Blitz", p: "FULL JEE MAIN APRIL MOCK #5 (9:00 AM – 12:00 PM)", c: "Mock #5 Deep Analysis (1:30 PM – 4:00 PM)", m: "Weakest Maths Chapter Targeted Drill (45 PYQs)", n: "Error log entry #5" },
+      { date: "Mar 15, 2027", phase: "P3: April Blitz", p: "12th Physics JEE Level: Ray Optics + Wave Optics (65 PYQs)", c: "12th Chem JEE Level: Aldehydes, Ketones, Acids (70 PYQs)", m: "Top 50 High-Yield Calculus PYQs (2025–2026)", n: "YDSE & Prism shortcuts" },
+      { date: "Mar 16, 2027", phase: "P3: April Blitz", p: "12th Physics JEE Level: Modern Physics + Semiconductors (70 PYQs)", c: "12th Chem JEE Level: Amines + Biomolecules + Practical Chem", m: "Top 50 High-Yield Algebra PYQs (2025–2026)", n: "Salt analysis & tests NCERT" },
+      { date: "Mar 17, 2027", phase: "P3: April Blitz", p: "FULL JEE MAIN APRIL MOCK #6 (9:00 AM – 12:00 PM)", c: "Mock #6 Deep Analysis (1:30 PM – 4:00 PM)", m: "Top 50 High-Yield Coordinate & Vector/3D PYQs", n: "Error log entry #6" },
+      { date: "Mar 18, 2027", phase: "P3: Peak Sprint", p: "2027 Jan Attempt Actual Paper #1 (Timed 3-Hr Simulation)", c: "Jan 2027 Shift Paper Analysis & Topic Weightage Check", m: "Re-solve all unattempted Maths Qs from Jan 2027", n: "Benchmark vs Jan score!" },
+      { date: "Mar 19, 2027", phase: "P3: Peak Sprint", p: "Mechanics + Fluids + Gravitation Mixed 70 PYQ Marathon", c: "Physical Chemistry Complete Formula + 70 PYQ Marathon", m: "Matrices, Determinants, Vectors, 3D Mixed 50 PYQs", n: "Accuracy > 85% check" },
+      { date: "Mar 20, 2027", phase: "P3: Peak Sprint", p: "2027 Jan Attempt Actual Paper #2 (Timed 3-Hr Simulation)", c: "Jan 2027 Shift Paper Analysis", m: "Patch top 2 recurring silly-mistake patterns", n: "Error log entry #7" },
+      { date: "Mar 21, 2027", phase: "P3: Peak Sprint", p: "Electrodynamics + Magnetism Mixed 70 PYQ Marathon", c: "Inorganic Chemistry NCERT Line-by-Line + 80 PYQs", m: "Definite Integration, Area, Diff Eqns Mixed 50 PYQs", n: "Inorganic exceptions drill" },
+      { date: "Mar 22, 2027", phase: "P3: Peak Sprint", p: "2027 Jan Attempt Actual Paper #3 (Timed 3-Hr Simulation)", c: "Jan 2027 Shift Paper Analysis", m: "Quadratic, Seq & Series, Binomial, P&C Mixed 50 PYQs", n: "Error log entry #8" },
+      { date: "Mar 23, 2027", phase: "P3: Peak Sprint", p: "Optics + Modern Physics + Thermo Mixed 75 PYQ Marathon", c: "Organic Chemistry Complete Reactions + 80 PYQs", m: "Conic Sections + Circles + Straight Lines Mixed 50 PYQs", n: "All named reactions check" },
+      { date: "Mar 24, 2027", phase: "P3: Peak Sprint", p: "2027 Jan Attempt Actual Paper #4 (Timed 3-Hr Simulation)", c: "Jan 2027 Shift Paper Analysis", m: "Functions, Limits, LCD, AOD Mixed 50 PYQs", n: "Error log entry #9" },
+      { date: "Mar 25, 2027", phase: "P3: Peak Sprint", p: "Experimental Physics (Vernier, Screw Gauge, Optical Bench)", c: "Practical Organic & Inorganic Chemistry (NCERT Lab Manual)", m: "Probability + Statistics Mixed 45 PYQs", n: "High-ROI bonus topics!" },
+      { date: "Mar 26, 2027", phase: "P3: Peak Sprint", p: "FULL JEE MAIN APRIL MOCK #10 (9:00 AM – 12:00 PM)", c: "Mock #10 Deep Analysis", m: "Re-solve Mistake Notebook marked questions", n: "Target 99+ percentile score" },
+      { date: "Mar 27, 2027", phase: "P3: Final Lock", p: "Complete Class 11 Physics Formula & Short Notes Revision", c: "Complete Physical + Inorganic NCERT Tables Revision", m: "Complete Algebra + Coordinate Formula Sheet Revision", n: "Zero new topics now" },
+      { date: "Mar 28, 2027", phase: "P3: Final Lock", p: "Complete Class 12 Physics Formula & Short Notes Revision", c: "Complete Organic Reagents + Named Reactions Revision", m: "Complete Calculus + Vector/3D Formula Sheet Revision", n: "Mistake Notebook review" },
+      { date: "Mar 29, 2027", phase: "P3: Final Lock", p: "FULL JEE MAIN APRIL MOCK #11 (Final Dress Rehearsal)", c: "Quick Mock #11 Analysis (No overthinking)", m: "Light 20 confidence-booster PYQs", n: "Lock exam-day paper order" },
+      { date: "Mar 30, 2027", phase: "P3: Taper", p: "Physics Formula Book Rapid Flip (Mechanics + Electro)", c: "Chemistry NCERT Highlighted Pages Flip (Inorganic)", m: "Maths Standard Results & Identities Flip", n: "Light walk & hydration" },
+      { date: "Mar 31, 2027", phase: "P3: Taper", p: "Physics Formula Book Rapid Flip (Optics + Modern + Thermo)", c: "Chemistry Organic Roadmaps & Biomolecules Flip", m: "Review Mistake Notebook top 20 reminders", n: "Pack admit card, photos, ID" },
+      { date: "Apr 01, 2027", phase: "P3: Taper", p: "Light morning formula glance — DONE BY 1:00 PM", c: "Complete afternoon & evening rest (No heavy study)", m: "Calm, confident mindset — you put in 115 days of work", n: "Sleep by 10:00 PM sharp!" }
+    ];
+
+    // =========================================================================
+    // 3. HIGH-YIELD CHAPTER TRACKER DATA
+    // =========================================================================
+    const chapterData = {
+      Physics: [
+        { name: "Modern Physics (Dual Nature, Atoms, Nuclei)", weight: "3–4 Qs", board: true },
+        { name: "Current Electricity", weight: "3 Qs", board: true },
+        { name: "Electrostatics & Capacitance", weight: "3 Qs", board: true },
+        { name: "Moving Charges & Magnetism", weight: "2–3 Qs", board: true },
+        { name: "Ray Optics & Wave Optics", weight: "3 Qs", board: true },
+        { name: "Semiconductors & EM Waves", weight: "2 Qs", board: true },
+        { name: "EMI & Alternating Current", weight: "2 Qs", board: true },
+        { name: "Thermodynamics & KTG", weight: "2–3 Qs", board: false },
+        { name: "Gravitation + Kinematics + NLM", weight: "3 Qs", board: false },
+        { name: "Rotational Motion + WPE", weight: "2–3 Qs", board: false }
+      ],
+      Chemistry: [
+        { name: "Coordination Compounds", weight: "3 Qs", board: true },
+        { name: "d & f Block Elements (NCERT)", weight: "2 Qs", board: true },
+        { name: "Electrochemistry & Solutions", weight: "3 Qs", board: true },
+        { name: "Chemical Kinetics", weight: "2 Qs", board: true },
+        { name: "Aldehydes, Ketones & Carboxylic Acids", weight: "3 Qs", board: true },
+        { name: "Haloalkanes, Alcohols, Phenols, Amines", weight: "3–4 Qs", board: true },
+        { name: "Biomolecules (NCERT)", weight: "1–2 Qs", board: true },
+        { name: "Chemical Bonding & Periodic Table", weight: "3 Qs", board: false },
+        { name: "GOC & Hydrocarbons", weight: "3 Qs", board: false },
+        { name: "Thermodynamics & Equilibrium", weight: "2 Qs", board: false }
+      ],
+      Mathematics: [
+        { name: "Vector Algebra & 3D Geometry", weight: "4–5 Qs", board: false },
+        { name: "Matrices & Determinants", weight: "2–3 Qs", board: false },
+        { name: "Sequence & Series", weight: "2 Qs", board: false },
+        { name: "Binomial Theorem & Quadratic Eqns", weight: "2–3 Qs", board: false },
+        { name: "Definite Integration & Area Under Curves", weight: "3 Qs", board: false },
+        { name: "Differential Equations", weight: "2 Qs", board: false },
+        { name: "Limits, Continuity, Differentiability & AOD", weight: "3 Qs", board: false },
+        { name: "Straight Lines, Circles & Conic Sections", weight: "3–4 Qs", board: false },
+        { name: "Permutations, Combinations & Probability", weight: "2–3 Qs", board: false },
+        { name: "Statistics & Complex Numbers", weight: "2 Qs", board: false }
+      ]
+    };
+
+    // =========================================================================
+    // 4. STATE MANAGEMENT (LOCAL STORAGE)
+    // =========================================================================
+    const STORAGE_KEY = "stark_jee_2027_planner_v1";
+    let savedState = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"days":{},"chapters":{}}');
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(savedState));
+      updateProgressBar();
+      showToast("Progress saved automatically");
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.remove("opacity-0");
+      setTimeout(() => toast.classList.add("opacity-0"), 1800);
+    }
+
+    function updateProgressBar() {
+      const completedCount = Object.values(savedState.days).filter(Boolean).length;
+      const total = rawSchedule.length;
+      const pct = Math.round((completedCount / total) * 100);
+      document.getElementById("overallProgressBar").style.width = `${pct}%`;
+      document.getElementById("overallProgressText").textContent = `${completedCount} / ${total} (${pct}%)`;
+    }
+
+    // =========================================================================
+    // 5. RENDER HOURLY TABLE
+    // =========================================================================
+    const colorMap = {
+      sky: "bg-sky-100 text-sky-900 border-sky-200",
+      amber: "bg-amber-100 text-amber-900 border-amber-200",
+      purple: "bg-purple-100 text-purple-900 border-purple-200",
+      emerald: "bg-emerald-100 text-emerald-900 border-emerald-200",
+      slate: "bg-slate-100 text-slate-600 border-slate-200"
+    };
+
+    function renderHourlyTable(phaseKey) {
+      const tbody = document.getElementById("hourlyTableBody");
+      const rows = hourlyPhases[phaseKey];
+      tbody.innerHTML = rows.map(r => `
+        <tr class="${r.color === 'slate' ? 'bg-slate-50/70 text-slate-500' : 'hover:bg-slate-50'} transition">
+          <td class="py-3.5 px-4 font-mono-code font-semibold text-xs sm:text-sm whitespace-nowrap text-slate-800">${r.time}</td>
+          <td class="py-3.5 px-4 text-xs font-medium text-slate-500 whitespace-nowrap">${r.dur}</td>
+          <td class="py-3.5 px-4 whitespace-nowrap">
+            <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold border ${colorMap[r.color]}">
+              ${r.tag}
+            </span>
+          </td>
+          <td class="py-3.5 px-4 text-slate-800 font-medium">${r.task}</td>
+          <td class="py-3.5 px-4 text-xs font-semibold text-slate-600">${r.out}</td>
+        </tr>
+      `).join("");
+    }
+
+    // =========================================================================
+    // 6. RENDER DAY-BY-DAY TABLES
+    // =========================================================================
+    function getPhaseBadge(phase) {
+      if (phase.includes("EXAM") || phase.includes("SESSION 1")) {
+        return "bg-rose-100 text-rose-800 border-rose-300";
+      }
+      if (phase.includes("CBSE Phy")) {
+        return "bg-sky-100 text-sky-800 border-sky-300";
+      }
+      if (phase.includes("CBSE Chem")) {
+        return "bg-amber-100 text-amber-800 border-amber-300";
+      }
+      if (phase.includes("Mock") || phase.includes("Peak")) {
+        return "bg-emerald-100 text-emerald-800 border-emerald-300";
+      }
+      return "bg-indigo-100 text-indigo-800 border-indigo-200";
+    }
+
+    function renderDayRows(items, tbodyId, query = "") {
+      const tbody = document.getElementById(tbodyId);
+      const q = query.trim().toLowerCase();
+      const filtered = items.filter(item =>
+        !q ||
+        item.date.toLowerCase().includes(q) ||
+        item.phase.toLowerCase().includes(q) ||
+        item.p.toLowerCase().includes(q) ||
+        item.c.toLowerCase().includes(q) ||
+        item.m.toLowerCase().includes(q)
+      );
+
+      tbody.innerHTML = filtered.map(item => {
+        const isDone = !!savedState.days[item.date];
+        const isExam = item.phase.includes("EXAM") || item.phase.includes("SESSION 1");
+        return `
+          <tr class="${isDone ? 'bg-emerald-50/40' : isExam ? 'bg-rose-50/40' : 'hover:bg-slate-50'} transition">
+            <td class="py-3 px-3 text-center">
+              <input
+                type="checkbox"
+                data-date="${item.date}"
+                ${isDone ? "checked" : ""}
+                class="day-checkbox h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer"
+              />
+            </td>
+            <td class="py-3 px-3 font-mono-code font-bold text-xs whitespace-nowrap ${isDone ? 'line-through text-slate-400' : 'text-slate-800'}">
+              ${item.date}
+            </td>
+            <td class="py-3 px-3 whitespace-nowrap">
+              <span class="inline-flex px-2 py-0.5 rounded-md text-[11px] font-bold border ${getPhaseBadge(item.phase)}">
+                ${item.phase}
+              </span>
+            </td>
+            <td class="py-3 px-3 bg-sky-50/30 text-slate-800 font-medium">${item.p}</td>
+            <td class="py-3 px-3 bg-amber-50/30 text-slate-800 font-medium">${item.c}</td>
+            <td class="py-3 px-3 bg-purple-50/30 text-slate-800 font-medium">${item.m}</td>
+            <td class="py-3 px-3 bg-emerald-50/30 text-slate-700 font-medium">${item.n}</td>
+          </tr>
+        `;
+      }).join("");
+
+      tbody.querySelectorAll(".day-checkbox").forEach(cb => {
+        cb.addEventListener("change", (e) => {
+          const d = e.target.getAttribute("data-date");
+          savedState.days[d] = e.target.checked;
+          saveState();
+          renderAllDayTables();
+        });
+      });
+    }
+
+    function renderAllDayTables() {
+      const decJan = rawSchedule.slice(0, 52); // Dec 8 to Jan 28
+      const febApr = rawSchedule.slice(52);    // Jan 29 to Apr 1
+      renderDayRows(decJan, "decJanTableBody", document.getElementById("searchDecJan").value);
+      renderDayRows(febApr, "febAprTableBody", document.getElementById("searchFebApr").value);
+    }
+
+    // =========================================================================
+    // 7. RENDER CHAPTER TRACKER CARDS
+    // =========================================================================
+    function renderChapterCards() {
+      const container = document.getElementById("chapterCardsContainer");
+      const subjectStyles = {
+        Physics: { header: "bg-sky-600", badge: "bg-sky-100 text-sky-800" },
+        Chemistry: { header: "bg-amber-600", badge: "bg-amber-100 text-amber-800" },
+        Mathematics: { header: "bg-purple-600", badge: "bg-purple-100 text-purple-800" }
+      };
+
+      container.innerHTML = Object.entries(chapterData).map(([subject, chapters]) => {
+        const st = subjectStyles[subject];
+        const doneCount = chapters.filter(c => savedState.chapters[`${subject}-${c.name}`]).length;
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+            <div class="${st.header} text-white px-4 py-3.5 flex items-center justify-between">
+              <h3 class="font-bold text-base">${subject}</h3>
+              <span class="text-xs font-mono-code bg-black/20 px-2.5 py-1 rounded-full font-semibold">
+                ${doneCount} / ${chapters.length} Done
+              </span>
+            </div>
+            <div class="divide-y divide-slate-100 p-2 flex-1">
+              ${chapters.map(ch => {
+                const key = `${subject}-${ch.name}`;
+                const checked = !!savedState.chapters[key];
+                return `
+                  <label class="flex items-start gap-3 p-2.5 rounded-xl hover:bg-slate-50 cursor-pointer transition">
+                    <input
+                      type="checkbox"
+                      data-ch="${key}"
+                      ${checked ? "checked" : ""}
+                      class="ch-checkbox mt-0.5 h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+                    />
+                    <div class="flex-1">
+                      <div class="text-sm font-semibold ${checked ? 'line-through text-slate-400' : 'text-slate-800'}">
+                        ${ch.name}
+                      </div>
+                      <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded ${st.badge}">
+                          JEE Weight: ${ch.weight}
+                        </span>
+                        ${ch.board ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">CBSE Board Overlap</span>` : ""}
+                      </div>
+                    </div>
+                  </label>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      container.querySelectorAll(".ch-checkbox").forEach(cb => {
+        cb.addEventListener("change", (e) => {
+          const key = e.target.getAttribute("data-ch");
+          savedState.chapters[key] = e.target.checked;
+          saveState();
+          renderChapterCards();
+        });
+      });
+    }
+
+    // =========================================================================
+    // 8. CSV / EXCEL EXPORT FUNCTIONALITY
+    // =========================================================================
+    function downloadCSV() {
+      const headers = ["Date", "Phase", "06:30-10:30 AM (Block 1)", "11:30-03:00 PM (Block 2)", "04:30-08:00 PM (Block 3)", "09:00-11:00 PM (Night Drill)", "Status"];
+      const csvRows = [headers.join(",")];
+
+      rawSchedule.forEach(row => {
+        const status = savedState.days[row.date] ? "Completed" : "Pending";
+        const cols = [row.date, row.phase, row.p, row.c, row.m, row.n, status].map(val =>
+          `"${String(val).replace(/"/g, '""')}"`
+        );
+        csvRows.push(cols.join(","));
+      });
+
+      const blob = new Blob([csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "JEE_2027_CBSE_Boards_Day_by_Day_Plan.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Spreadsheet CSV downloaded! Open in Excel or Google Sheets.");
+    }
+
+    // =========================================================================
+    // 9. EVENT LISTENERS & INITIALIZATION
+    // =========================================================================
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => {
+          b.classList.remove("bg-indigo-600", "text-white", "shadow-sm");
+          b.classList.add("text-slate-300", "hover:bg-slate-800");
+        });
+        btn.classList.add("bg-indigo-600", "text-white", "shadow-sm");
+        btn.classList.remove("text-slate-300", "hover:bg-slate-800");
+
+        const target = btn.getAttribute("data-tab");
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+        document.getElementById(`tab-${target}`).classList.remove("hidden");
+      });
+    });
+
+    document.querySelectorAll(".phase-pill").forEach(pill => {
+      pill.addEventListener("click", () => {
+        document.querySelectorAll(".phase-pill").forEach(p => {
+          p.classList.remove("bg-indigo-600", "text-white", "shadow-sm");
+          p.classList.add("bg-slate-100", "text-slate-700");
+        });
+        pill.classList.remove("bg-slate-100", "text-slate-700", "bg-sky-100", "text-sky-800", "bg-amber-100", "text-amber-800", "bg-emerald-100", "text-emerald-800");
+        pill.classList.add("bg-indigo-600", "text-white", "shadow-sm");
+        renderHourlyTable(pill.getAttribute("data-phase"));
+      });
+    });
+
+    document.getElementById("searchDecJan").addEventListener("input", renderAllDayTables);
+    document.getElementById("searchFebApr").addEventListener("input", renderAllDayTables);
+    document.getElementById("exportCsvBtn").addEventListener("click", downloadCSV);
+
+    // Boot
+    renderHourlyTable("p1");
+    renderAllDayTables();
+    renderChapterCards();
+    updateProgressBar();
+  </script>
+</body>
+</html>
